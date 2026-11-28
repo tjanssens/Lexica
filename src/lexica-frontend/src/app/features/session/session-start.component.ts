@@ -27,6 +27,10 @@ import { languageIcon } from '../../shared/utils/language';
             Geen woorden die je nog nooit juist had &mdash; goed bezig!
           </div>
         }
+        <button type="button" class="explain-btn" (click)="showExplainer = true">
+          <i class="fa-solid fa-circle-play"></i>
+          <span><strong>Hoe kiest Lexica je woordjes?</strong><small>Bekijk de uitleg (1 min 47)</small></span>
+        </button>
         <h2>Kies set(s)</h2>
         <div class="group-select">
           @for (set of sets; track set.id) {
@@ -92,6 +96,15 @@ import { languageIcon } from '../../shared/utils/language';
         }
       </div>
     </div>
+    @if (showExplainer) {
+      <div class="video-backdrop" (click)="showExplainer = false">
+        <div class="video-modal" (click)="$event.stopPropagation()">
+          <button type="button" class="video-close" (click)="showExplainer = false" aria-label="Sluiten"><i class="fa-solid fa-xmark"></i></button>
+          <video src="assets/videos/uitleg-studeren.mp4" poster="assets/videos/uitleg-studeren-poster.jpg"
+                 controls autoplay playsinline preload="metadata"></video>
+        </div>
+      </div>
+    }
   `,
   styles: [`
     .page { min-height: 100vh; background: #f5f5f5; }
@@ -196,6 +209,25 @@ import { languageIcon } from '../../shared/utils/language';
       input:checked + .switch::after { transform: translateX(20px); }
     }
 
+    .explain-btn {
+      width: 100%; display: flex; align-items: center; gap: 0.75rem; text-align: left;
+      margin-bottom: 1.25rem; padding: 0.85rem 1rem; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #1a1a2e, #0f3460); color: white; cursor: pointer;
+      i { font-size: 1.9rem; color: #f59e0b; }
+      span { display: flex; flex-direction: column; }
+      small { opacity: 0.75; font-size: 0.8rem; margin-top: 2px; }
+    }
+    .video-backdrop {
+      position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .video-modal { position: relative; height: min(90vh, 900px); aspect-ratio: 9 / 16; max-width: 100%; }
+    .video-modal video { width: 100%; height: 100%; border-radius: 14px; background: #000; object-fit: contain; }
+    .video-close {
+      position: absolute; top: -0.5rem; right: -0.5rem; z-index: 1; width: 40px; height: 40px;
+      border-radius: 50%; border: none; background: white; color: #1a1a2e; font-size: 1.2rem; cursor: pointer;
+    }
+
     .empty-notice {
       display: flex; align-items: center; gap: 0.6rem;
       background: #eafaf1; border: 1px solid #b7e4c7; color: #1b7a43;
@@ -228,6 +260,7 @@ export class SessionStartComponent implements OnInit {
   sessionSize = 20;
   mode: 'quick' | 'intensive' = 'intensive';
   onlyNeverCorrect = false;
+  showExplainer = false;
   showEmptyNotice = false;
   loadingSets = true;
   loading = false;
