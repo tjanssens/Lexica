@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, SetDto } from '../../core/services/api.service';
 import { LoadingComponent } from '../../shared/components/loading.component';
 import { languageIcon } from '../../shared/utils/language';
@@ -235,7 +235,8 @@ export class SessionStartComponent implements OnInit {
 
   constructor(
     private api: ApiService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit() {
@@ -255,6 +256,9 @@ export class SessionStartComponent implements OnInit {
     }
     this.api.getSets().subscribe(s => {
       this.sets = s;
+      // Vanuit een set gestart (/session?set=<id>): die set staat al aangevinkt
+      const setId = this.route.snapshot.queryParamMap.get('set');
+      if (setId && s.some(set => set.id === setId)) this.selectedSetIds.add(setId);
       this.loadingSets = false;
     });
   }

@@ -109,6 +109,12 @@ import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/langu
             </div>
           }
 
+          @if (set.wordCount > 0) {
+            <a class="study-btn" routerLink="/session" [queryParams]="{ set: set.id }">
+              <i class="fa-solid fa-play"></i> Studeer deze set
+            </a>
+          }
+
           <div class="stats-card">
             <div class="stats-header">
               <span class="stats-lang"><i class="fa-solid" [ngClass]="langIcon(set.language)"></i> {{ langLabel(set.language) }}</span>
@@ -426,6 +432,14 @@ import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/langu
       border: none; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
       white-space: nowrap;
       &:hover { background: #1a1a2e; }
+    }
+
+    .study-btn {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      margin-bottom: 1rem; padding: 0.9rem; border-radius: 12px;
+      background: #0f3460; color: white; font-weight: 600; font-size: 1.05rem;
+      text-decoration: none;
+      &:hover { background: #16213e; }
     }
 
     .stats-card {
