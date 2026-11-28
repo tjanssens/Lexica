@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, SetDto } from '../../core/services/api.service';
 import { LoadingComponent } from '../../shared/components/loading.component';
 import { languageIcon } from '../../shared/utils/language';
@@ -13,7 +13,7 @@ import { languageIcon } from '../../shared/utils/language';
   template: `
     <div class="page">
       <header class="page-header">
-        <a routerLink="/" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <a [routerLink]="backLink" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
         <h1>Sessie starten</h1>
       </header>
 
@@ -232,10 +232,12 @@ export class SessionStartComponent implements OnInit {
   loadingSets = true;
   loading = false;
   langIcon = languageIcon;
+  backLink: string[] = ['/'];
 
   constructor(
     private api: ApiService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit() {
@@ -253,8 +255,16 @@ export class SessionStartComponent implements OnInit {
       // Wis de state zodat de melding niet terugkeert na een refresh
       history.replaceState({ ...history.state, emptyNeverCorrect: false }, '');
     }
+    // Vanuit een set gestart (/session?set=<id>): die set staat al aangevinkt
+    const presetId = this.route.snapshot.queryParamMap.get('set');
+    if (presetId) this.backLink = ['/sets', presetId];
     this.api.getSets().subscribe(s => {
       this.sets = s;
+      if (presetId && s.some(set => set.id === presetId)) {
+        this.selectedSetIds.add(presetId);
+        // Zet de gekozen set bovenaan zodat je meteen ziet wat er geselecteerd is
+        this.sets = [...s.filter(set => set.id === presetId), ...s.filter(set => set.id !== presetId)];
+      }
       this.loadingSets = false;
     });
   }
