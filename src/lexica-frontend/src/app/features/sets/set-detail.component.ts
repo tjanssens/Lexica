@@ -139,6 +139,10 @@ import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/langu
                   <span class="stat-label">Klaar</span>
                 </div>
               </div>
+
+              <a class="study-btn" routerLink="/session" [queryParams]="{ set: set.id }">
+                <i class="fa-solid fa-graduation-cap"></i> Studeer deze set
+              </a>
             }
           </div>
 
@@ -427,6 +431,8 @@ import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/langu
       white-space: nowrap;
       &:hover { background: #1a1a2e; }
     }
+
+    .study-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 1rem; padding: .85rem; border-radius: 10px; background: #0f3460; color: #fff; font-weight: 700; text-decoration: none; }
 
     .stats-card {
       background: white; border-radius: 14px; padding: 1.25rem;
