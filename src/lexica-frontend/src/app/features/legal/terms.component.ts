@@ -22,7 +22,7 @@ import { RouterLink } from '@angular/router';
 
         <section>
           <h2>1. Wie is Lexica?</h2>
-          <p>Lexica is een leerapp voor vreemdetalenwoordenschat (waaronder Latijn, Grieks, Engels en Frans), aangeboden door:</p>
+          <p>Lexica is een leerapp voor vreemdetalenwoordenschat (waaronder Latijn, Grieks, Engels en Frans) en vakbegrippen (zoals Biologie), aangeboden door:</p>
           <address>
             <strong>Mil Janssens</strong><br />
             Groeneweg 29<br />
@@ -39,9 +39,9 @@ import { RouterLink } from '@angular/router';
         <section>
           <h2>2. Definities</h2>
           <ul>
-            <li><strong>Lexica / De Dienst:</strong> de web-applicatie voor het leren van vreemdetalenvocabulaire (waaronder Latijn, Grieks, Engels en Frans), beschikbaar via deze website.</li>
+            <li><strong>Lexica / De Dienst:</strong> de web-applicatie voor het leren van vreemdetalenvocabulaire (waaronder Latijn, Grieks, Engels en Frans) en vakbegrippen met hun definitie (zoals Biologie), beschikbaar via deze website.</li>
             <li><strong>Account:</strong> jouw persoonlijke profiel waarmee je gebruik kunt maken van Lexica.</li>
-            <li><strong>Inhoud:</strong> woorden, vertalingen, groepen, sets en alle andere informatie die door gebruikers wordt toegevoegd.</li>
+            <li><strong>Inhoud:</strong> woorden, vertalingen, termen en definities, groepen, sets en alle andere informatie die door gebruikers wordt toegevoegd.</li>
             <li><strong>Publieke Set:</strong> een verzameling woorden die je als gebruiker uitdrukkelijk hebt gedeeld zodat andere gebruikers ze kunnen ontdekken en kopiëren.</li>
           </ul>
         </section>
@@ -49,8 +49,8 @@ import { RouterLink } from '@angular/router';
         <section>
           <h2>3. De Dienst</h2>
           <p>
-            Lexica biedt een spaced-repetition-leerapp aan voor klassieke talen. Je kunt eigen
-            woorden invoeren, ze in groepen en sets ordenen, leersessies starten en je
+            Lexica biedt een spaced-repetition-leerapp aan voor talen en vakbegrippen. Je kunt eigen
+            woorden en termen invoeren, ze in groepen en sets ordenen, leersessies starten en je
             voortgang opvolgen. De app bevat ook een ontdekfunctie waarmee je publieke sets van
             andere gebruikers kunt kopiëren.
           </p>
@@ -258,9 +258,12 @@ import { RouterLink } from '@angular/router';
         </section>
 
         <p class="version">
-          <strong>Laatste update:</strong> 14 november 2026<br />
-          <strong>Versie:</strong> 1.3<br />
+          <strong>Laatste update:</strong> 1 december 2026<br />
+          <strong>Versie:</strong> 1.4<br />
           <span class="version-note">
+            Wijzigingen t.o.v. versie 1.3: omschrijving van de dienst verruimd — naast talen kun je
+            nu ook vakbegrippen met hun definitie oefenen, te beginnen met Biologie (artikels 1, 2 en 3).
+            <br />
             Wijzigingen t.o.v. versie 1.2: optionele foto-import van woordenlijsten met AI-tekstherkenning
             toegevoegd (artikel 3).
             <br />

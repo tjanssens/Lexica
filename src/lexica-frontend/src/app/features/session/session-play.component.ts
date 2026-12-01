@@ -88,7 +88,7 @@ interface SessionWord {
                 @if (currentWord.isNew) {
                   <span class="new-badge">Nieuw</span>
                 }
-                <span class="card-text" [style.font-size]="theme ? textSize(frontText) : null">{{ frontText }}</span>
+                <span class="card-text" [style.font-size]="textSize(frontText)">{{ frontText }}</span>
                 <span class="tap-hint">Tik om te draaien</span>
               </div>
             </div>
@@ -98,7 +98,7 @@ interface SessionWord {
                 <span class="plaque-cap">{{ backCode }}</span>
               }
               <div class="card-content">
-                <span class="card-text" [style.font-size]="theme ? textSize(backText) : null">{{ backText }}</span>
+                <span class="card-text" [style.font-size]="textSize(backText)">{{ backText }}</span>
                 @if (currentWord.partOfSpeech) {
                   <span class="card-meta">{{ currentWord.partOfSpeech }}</span>
                 }
@@ -232,6 +232,13 @@ interface SessionWord {
       align-items: center;
       gap: 0.75rem;
     }
+    /* Standaardkaart: een lange definitie scrollt binnen de kaart i.p.v. eruit te lopen. */
+    .flashcard:not([class*="theme-"]) .card-content {
+      box-sizing: border-box;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
 
     .new-badge {
       background: #f59e0b;
@@ -242,7 +249,7 @@ interface SessionWord {
       font-weight: 600;
     }
 
-    .card-text { font-size: 1.75rem; font-weight: 700; color: #1a1a2e; }
+    .card-text { font-size: 1.75rem; font-weight: 700; color: #1a1a2e; overflow-wrap: anywhere; }
     .card-meta { font-size: 0.9rem; color: #666; font-style: italic; }
     .card-notes { font-size: 0.8rem; color: #888; margin-top: auto; padding-top: 0.5rem; }
     .tap-hint { font-size: 0.75rem; color: #ccc; margin-top: 1rem; }
@@ -629,8 +636,14 @@ export class SessionPlayComponent implements OnInit {
     return this.direction === 'NlToTarget' ? t.targetCode : t.nativeCode;
   }
 
-  textSize(text: string): string {
-    return plaqueFontSize(text);
+  textSize(text: string): string | null {
+    if (this.theme) return plaqueFontSize(text);
+    // Standaardkaart: lange teksten (bv. een definitie bij Biologie) kleiner zetten zodat ze op de kaart passen.
+    const len = text.trim().length;
+    if (len > 120) return '1rem';
+    if (len > 60) return '1.15rem';
+    if (len > 30) return '1.4rem';
+    return null;
   }
 
   get frontText(): string {

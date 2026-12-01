@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, SetDto } from '../../core/services/api.service';
 import { LoadingComponent } from '../../shared/components/loading.component';
-import { languageIcon } from '../../shared/utils/language';
+import { directionLabels, isSubject, languageIcon } from '../../shared/utils/language';
 
 @Component({
   selector: 'app-session-start',
@@ -67,8 +67,8 @@ import { languageIcon } from '../../shared/utils/language';
           <div class="setting">
             <label>Richting</label>
             <select [(ngModel)]="direction">
-              <option value="NlToTarget">NL &#8594; Doeltaal</option>
-              <option value="TargetToNl">Doeltaal &#8594; NL</option>
+              <option value="NlToTarget">{{ directionText.NlToTarget }}</option>
+              <option value="TargetToNl">{{ directionText.TargetToNl }}</option>
             </select>
           </div>
 
@@ -265,6 +265,12 @@ export class SessionStartComponent implements OnInit {
   loadingSets = true;
   loading = false;
   langIcon = languageIcon;
+
+  /** Richtinglabels: "Term → Definitie" als enkel vakken (bv. Biologie) gekozen zijn. */
+  get directionText() {
+    const chosen = this.sets.filter(s => this.selectedSetIds.has(s.id));
+    return directionLabels(chosen.length > 0 && chosen.every(s => isSubject(s.language)));
+  }
   backLink: string[] = ['/'];
 
   constructor(

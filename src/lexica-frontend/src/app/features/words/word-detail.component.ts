@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, WordDto } from '../../core/services/api.service';
 import { LoadingComponent } from '../../shared/components/loading.component';
-import { LANGUAGES, languageLabel } from '../../shared/utils/language';
+import { LANGUAGES, isSubject, languageLabel, translationLabel } from '../../shared/utils/language';
 
 @Component({
   selector: 'app-word-detail',
@@ -48,12 +48,16 @@ import { LANGUAGES, languageLabel } from '../../shared/utils/language';
 
           <div class="form-group">
             <label>Term</label>
-            <input type="text" [(ngModel)]="word.term" name="term" required placeholder="Woord in de doeltaal" />
+            <input type="text" [(ngModel)]="word.term" name="term" required [placeholder]="isSubject(word.language) ? 'Biologische term' : 'Woord in de doeltaal'" />
           </div>
 
           <div class="form-group">
-            <label>Vertaling</label>
-            <input type="text" [(ngModel)]="word.translation" name="translation" required placeholder="Nederlandse vertaling" />
+            <label>{{ trLabel(word.language) }}</label>
+            @if (isSubject(word.language)) {
+              <textarea [(ngModel)]="word.translation" name="translation" required placeholder="Definitie of uitleg"></textarea>
+            } @else {
+              <input type="text" [(ngModel)]="word.translation" name="translation" required placeholder="Nederlandse vertaling" />
+            }
           </div>
 
           <div class="form-group">
@@ -267,6 +271,8 @@ export class WordDetailComponent implements OnInit {
   showSm2Modal = false;
   languages = LANGUAGES;
   langLabel = languageLabel;
+  trLabel = translationLabel;
+  isSubject = isSubject;
 
   constructor(
     private api: ApiService,

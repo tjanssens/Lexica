@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, ImportPreviewResponse, ImportResultResponse } from '../../core/services/api.service';
 import { prepareImportPhoto } from './photo-resize';
-import { LANGUAGES, languageLabel } from '../../shared/utils/language';
+import { LANGUAGES, isSubject, languageLabel } from '../../shared/utils/language';
 import { LoadingComponent } from '../../shared/components/loading.component';
 
 // Importeert een woordenlijst rechtstreeks in een set: nieuwe woorden worden aangemaakt, bestaande
@@ -33,7 +33,7 @@ interface ReviewRow {
           @if (importStep === 'upload') {
             @if (!setId) {
               <label class="lang-label">
-                Taal van de woordjes
+                Taal of vak
                 <select [(ngModel)]="language" name="photoLanguage">
                   @for (l of languages; track l.value) {
                     <option [value]="l.value">{{ l.label }}</option>
@@ -51,7 +51,11 @@ interface ReviewRow {
               <input type="file" accept="image/*" capture="environment" (change)="onPhotoSelected($event)" #cameraInput hidden />
               <input type="file" accept="image/*" (change)="onPhotoSelected($event)" #photoInput hidden />
             </div>
-            <p class="upload-hint center">Fotografeer een woordenlijst met {{ targetLabel }} en de Nederlandse vertaling. Je kijkt alles na voor er iets geïmporteerd wordt.</p>
+            @if (subject) {
+              <p class="upload-hint center">Fotografeer een lijst met termen uit {{ targetLabel }} en hun definitie. Je kijkt alles na voor er iets geïmporteerd wordt.</p>
+            } @else {
+              <p class="upload-hint center">Fotografeer een woordenlijst met {{ targetLabel }} en de Nederlandse vertaling. Je kijkt alles na voor er iets geïmporteerd wordt.</p>
+            }
             @if (setId) {
             <div class="divider"><span>of</span></div>
             <div class="upload-area" (dragover)="$event.preventDefault()" (drop)="onImportDrop($event)" (click)="importFileInput.click()">
@@ -106,8 +110,8 @@ interface ReviewRow {
                 <div class="review-row" [class.deselected]="!row.selected" [class.doubt]="row.needsReview">
                   <input type="checkbox" [(ngModel)]="row.selected" [name]="'sel' + $index" />
                   <div class="review-fields">
-                    <input type="text" [(ngModel)]="row.term" [name]="'term' + $index" placeholder="{{ targetLabel }}" (input)="autoSelect(row)" />
-                    <input type="text" [(ngModel)]="row.translation" [name]="'tr' + $index" placeholder="Nederlands" (input)="autoSelect(row)" />
+                    <input type="text" [(ngModel)]="row.term" [name]="'term' + $index" placeholder="{{ subject ? 'Term' : targetLabel }}" (input)="autoSelect(row)" />
+                    <input type="text" [(ngModel)]="row.translation" [name]="'tr' + $index" placeholder="{{ subject ? 'Definitie' : 'Nederlands' }}" (input)="autoSelect(row)" />
                     @if (row.reason) { <span class="doubt-reason"><i class="fa-solid fa-circle-question"></i> {{ row.reason }}</span> }
                   </div>
                   <button type="button" class="row-remove" (click)="removeRow($index)" title="Rij verwijderen"><i class="fa-solid fa-trash"></i></button>
@@ -332,9 +336,14 @@ export class SetImportModalComponent {
   /** Leeg = algemene import in de woordenlijst (zonder set); de taal kiest de gebruiker dan zelf. */
   @Input() setId: string | null = null;
   @Input() languageLabel = '';
-  /** Taalcode (Latin, Greek, ...) voor de algemene import. */
+  /** Taalcode (Latin, Greek, ...): bij de algemene import de gekozen taal, bij een set die van de set. */
   @Input() language = 'Latin';
   languages = LANGUAGES;
+
+  /** Vak (bv. Biologie): termen met definities i.p.v. woordjes met vertalingen. */
+  get subject(): boolean {
+    return isSubject(this.language);
+  }
 
   get targetLabel(): string {
     return this.setId ? this.languageLabel : languageLabel(this.language);

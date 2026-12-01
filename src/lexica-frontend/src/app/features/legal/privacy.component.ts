@@ -250,7 +250,7 @@ import { RouterLink } from '@angular/router';
           </p>
           <ul>
             <li>Een inlog-token (JWT) om je sessie te onthouden, max. 7 dagen geldig</li>
-            <li>Je gekozen taalvoorkeur (Latijn, Grieks, Engels of Frans)</li>
+            <li>Je gekozen taal- of vakvoorkeur (Latijn, Grieks, Engels, Frans of Biologie)</li>
           </ul>
           <p>
             Deze opslag is technisch noodzakelijk om de app te laten functioneren en valt onder de
@@ -289,9 +289,12 @@ import { RouterLink } from '@angular/router';
             hoogte via e-mail of een melding in de app.
           </p>
           <p class="version">
-            <strong>Laatste update:</strong> 14 november 2026<br />
-            <strong>Versie:</strong> 1.5<br />
+            <strong>Laatste update:</strong> 1 december 2026<br />
+            <strong>Versie:</strong> 1.6<br />
             <span class="version-note">
+              Wijzigingen t.o.v. versie 1.5: vak Biologie toegevoegd aan de lijst met taal- en
+              vakvoorkeuren in je browser (artikel 8). Er worden geen nieuwe gegevens verzameld.
+              <br />
               Wijzigingen t.o.v. versie 1.4: optionele foto-import van woordenlijsten toegevoegd.
               De foto wordt voor het uitlezen naar Anthropic (Claude) gestuurd en niet door Lexica bewaard.
               <br />
