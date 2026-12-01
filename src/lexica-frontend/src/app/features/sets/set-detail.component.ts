@@ -6,7 +6,7 @@ import { ApiService, SetDto, WordDto } from '../../core/services/api.service';
 import { WordItemComponent } from '../../shared/components/word-item.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
 import { SetImportModalComponent } from './set-import-modal.component';
-import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/language';
+import { LANGUAGES, directionLabels, isSubject, languageIcon, languageLabel } from '../../shared/utils/language';
 
 @Component({
   selector: 'app-set-detail',
@@ -61,8 +61,8 @@ import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/langu
             <div class="form-group">
               <label>Standaard richting</label>
               <select [(ngModel)]="newSet.defaultDirection" name="direction">
-                <option value="NlToTarget">NL &#8594; Doeltaal</option>
-                <option value="TargetToNl">Doeltaal &#8594; NL</option>
+                <option value="NlToTarget">{{ dirLabels(isSubject(newSet.language)).NlToTarget }}</option>
+                <option value="TargetToNl">{{ dirLabels(isSubject(newSet.language)).TargetToNl }}</option>
               </select>
             </div>
             <div class="form-group">
@@ -171,7 +171,7 @@ import { LANGUAGES, languageIcon, languageLabel } from '../../shared/utils/langu
           }
 
           @if (showImportModal) {
-            <app-set-import-modal [setId]="set.id" [languageLabel]="langLabel(set.language)"
+            <app-set-import-modal [setId]="set.id" [languageLabel]="langLabel(set.language)" [language]="set.language"
                                   (closed)="onImportClosed($event)"></app-set-import-modal>
           }
 
@@ -666,6 +666,8 @@ export class SetDetailComponent implements OnInit {
   languages = LANGUAGES;
   langIcon = languageIcon;
   langLabel = languageLabel;
+  dirLabels = directionLabels;
+  isSubject = isSubject;
 
   @ViewChild('nameInput') nameInputRef?: ElementRef<HTMLInputElement>;
 

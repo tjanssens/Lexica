@@ -45,6 +45,7 @@ public class PhotoWordExtractionService(IOptions<AnthropicOptions> options, ILog
         [Language.Greek] = "Ancient Greek",
         [Language.English] = "English",
         [Language.French] = "French",
+        [Language.Biology] = "Biology",
     };
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(options.Value.ApiKey);
@@ -70,7 +71,7 @@ public class PhotoWordExtractionService(IOptions<AnthropicOptions> options, ILog
                 Effort = Effort.Medium,
                 Format = new BetaJsonOutputFormat { Schema = ResultSchema },
             },
-            System = BuildSystemPrompt(languageName),
+            System = language == Language.Biology ? BiologySystemPrompt : BuildSystemPrompt(languageName),
             Messages =
             [
                 new BetaUserMessageParam
@@ -85,7 +86,12 @@ public class PhotoWordExtractionService(IOptions<AnthropicOptions> options, ILog
                                 MediaType = mediaType,
                             },
                         },
-                        new BetaTextBlockParam { Text = $"Extract every {languageName} word and its Dutch translation from this word list." },
+                        new BetaTextBlockParam
+                        {
+                            Text = language == Language.Biology
+                                ? "Extract every biology term and its Dutch definition from this list."
+                                : $"Extract every {languageName} word and its Dutch translation from this word list.",
+                        },
                     },
                 },
             ],
@@ -160,6 +166,38 @@ public class PhotoWordExtractionService(IOptions<AnthropicOptions> options, ILog
         - reason: when uncertain, a short Dutch explanation for the student (max. 8 words,
           e.g. "laatste letter onleesbaar", "vertaling deels afgesneden",
           "onduidelijk welke vertaling hierbij hoort"). Empty string when not uncertain.
+        """;
+
+    // Biologie is geen taal: een term (Nederlands of wetenschappelijk) met zijn definitie of uitleg.
+    private const string BiologySystemPrompt = """
+        You read photos of biology term lists for a Dutch-speaking secondary-school student.
+        The photo usually shows a page from a schoolbook, a worksheet, a summary or handwritten
+        notes, with biology terms and their definitions or explanations in Dutch, often in two
+        columns or as "term: definition" lines.
+
+        Return every term on the page, in reading order (top to bottom; when the page has several
+        lists side by side, finish the left list before the right one).
+        - term: the biology term exactly as printed (e.g. "Mitochondrion", "Celmembraan",
+          "Micrometer (µm)"). Keep capitalisation, symbols, units and Latin names. Leave out list
+          numbering.
+        - translation: the Dutch definition or explanation of the term, as printed. Copy it in
+          full, also when it spans several lines or sentences.
+        Skip titles, headers, page numbers, figure captions and running text that is not a
+        term with its definition.
+        If a term has no visible definition, return it with an empty translation.
+        Do not invent, shorten or correct anything; copy what is on the page. Return an empty
+        list if the photo contains no term list.
+
+        The student will only double-check the entries you flag, so flag honestly:
+        - uncertain: true when you are not sure the entry matches the page exactly. For example:
+          words that are blurry, cut off, covered or ambiguous in handwriting; a definition you
+          could only partly read; an entry where it is unclear where the term ends and the
+          definition starts, or which definition belongs to which term.
+        - uncertain: false when the entry is clearly legible and its pairing is obvious. Do not
+          flag entries just to be cautious; a clean printed page should have few or no flags.
+        - reason: when uncertain, a short Dutch explanation for the student (max. 8 words,
+          e.g. "laatste woord onleesbaar", "definitie deels afgesneden"). Empty string when not
+          uncertain.
         """;
 
     private static readonly Dictionary<string, JsonElement> ResultSchema = new()

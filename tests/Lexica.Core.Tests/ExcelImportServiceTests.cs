@@ -88,6 +88,44 @@ public class ExcelImportServiceTests
     }
 
     [Fact]
+    public async Task Preview_TaalcodeBio_WordtBiologie()
+    {
+        using var db = NewDb();
+        var user = await SeedUserAsync(db);
+        var service = NewService(db);
+
+        using var excel = BuildExcel(
+            ("1", "BIO", "Prokaryoot", "Organisme zonder celkern: bacteriën en Archaea."),
+            ("2", "Biologie", "Eukaryoot", "Organisme met een celkern."));
+
+        var result = await service.Preview(excel, user.Id);
+
+        Assert.Equal(2, result.ValidCount);
+        Assert.Equal(0, result.ErrorCount);
+        await service.Confirm(result.SessionId, user.Id, false);
+        Assert.Equal(2, await db.Words.CountAsync(w => w.UserId == user.Id && w.Language == Language.Biology));
+    }
+
+    [Fact]
+    public async Task Preview_LegeTaalkolom_ValtTerugOpGekozenTaal()
+    {
+        using var db = NewDb();
+        var user = await SeedUserAsync(db);
+        var service = NewService(db);
+
+        (string?, string, string, string) rij = ("1", "", "Lichtmicroscoop", "Microscoop voor celwand, celkern en chloroplasten.");
+
+        using var excelZonder = BuildExcel(rij);
+        var zonder = await service.Preview(excelZonder, user.Id);
+        Assert.Equal(1, zonder.ErrorCount);
+
+        using var excelMet = BuildExcel(rij);
+        var met = await service.Preview(excelMet, user.Id, null, Language.Biology);
+        Assert.Equal(1, met.ValidCount);
+        Assert.Equal("Biology", met.Rows[0].Language);
+    }
+
+    [Fact]
     public async Task Preview_TermDieAlBestaat_WordtAlsDuplicaatGemarkeerd()
     {
         using var db = NewDb();

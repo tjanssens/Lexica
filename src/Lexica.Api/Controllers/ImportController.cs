@@ -16,7 +16,7 @@ public class ImportController(ExcelImportService importService, ExcelExportServi
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpPost("preview")]
-    public async Task<ActionResult<ImportPreviewResponse>> Preview(IFormFile file)
+    public async Task<ActionResult<ImportPreviewResponse>> Preview(IFormFile file, [FromQuery] Language? language = null)
     {
         if (file == null || file.Length == 0)
             return BadRequest("Geen bestand geüpload.");
@@ -28,7 +28,7 @@ public class ImportController(ExcelImportService importService, ExcelExportServi
         try
         {
             using var stream = file.OpenReadStream();
-            return Ok(await importService.Preview(stream, UserId));
+            return Ok(await importService.Preview(stream, UserId, null, language));
         }
         catch (InvalidDataException ex) { return BadRequest(ex.Message); }
     }

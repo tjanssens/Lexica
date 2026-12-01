@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { SetImportModalComponent } from '../sets/set-import-modal.component';
 import { LoadingComponent } from '../../shared/components/loading.component';
+import { LANGUAGES } from '../../shared/utils/language';
 
 @Component({
   selector: 'app-import',
@@ -27,6 +28,15 @@ import { LoadingComponent } from '../../shared/components/loading.component';
               <span>Neem of kies een foto, kijk de woordjes na en importeer</span>
             </div>
           </button>
+          <label class="lang-default">
+            Taal of vak voor rijen zonder taal
+            <select [(ngModel)]="defaultLanguage" name="defaultLanguage">
+              <option value="">Geen (taalkolom verplicht)</option>
+              @for (l of languages; track l.value) {
+                <option [value]="l.value">{{ l.label }}</option>
+              }
+            </select>
+          </label>
           <div class="upload-area" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
             <input type="file" accept=".xlsx,.xls" (change)="onFileSelected($event)" #fileInput hidden />
             <div class="upload-content" (click)="fileInput.click()">
@@ -84,7 +94,7 @@ import { LoadingComponent } from '../../shared/components/loading.component';
                   <th>#</th>
                   <th>Taal</th>
                   <th>Term</th>
-                  <th>Vertaling</th>
+                  <th>Vertaling / definitie</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -176,6 +186,12 @@ import { LoadingComponent } from '../../shared/components/loading.component';
     h1 { flex: 1; font-size: 1.25rem; margin: 0; }
 
     .content { padding: 1.5rem; max-width: 600px; margin: 0 auto; }
+
+    .lang-default {
+      display: flex; flex-direction: column; gap: 0.35rem;
+      margin-bottom: 1rem; font-size: 0.85rem; font-weight: 600; color: #555;
+      select { padding: 0.6rem; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; background: white; }
+    }
 
     .photo-import-btn {
       width: 100%; display: flex; align-items: center; gap: 1rem; text-align: left;
@@ -366,6 +382,9 @@ export class ImportComponent {
   updateDuplicates = false;
   importing = false;
   error = '';
+  languages = LANGUAGES;
+  /** Taal/vak voor rijen met een lege taalkolom (bv. een Biologie-lijst zonder taalkolom). */
+  defaultLanguage = localStorage.getItem('lexica.languageFilter') || '';
 
   private readonly baseUrl = `${environment.apiUrl}/words/import`;
 
@@ -400,7 +419,8 @@ export class ImportComponent {
     const formData = new FormData();
     formData.append('file', file);
 
-    this.http.post<any>(`${this.baseUrl}/preview`, formData).subscribe({
+    const query = this.defaultLanguage ? `?language=${encodeURIComponent(this.defaultLanguage)}` : '';
+    this.http.post<any>(`${this.baseUrl}/preview${query}`, formData).subscribe({
       next: (res) => {
         this.preview = res;
         this.step = 'preview';

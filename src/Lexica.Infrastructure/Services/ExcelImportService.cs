@@ -28,8 +28,10 @@ public class ExcelImportService(AppDbContext db, IMemoryCache cache)
         string? PartOfSpeech, string? Notes, string? Easiness, string? Interval,
         string? Repetitions, string? DueDate, string? Group);
 
-    public Task<ImportPreviewResponse> Preview(Stream fileStream, Guid userId, Guid? targetSetId = null)
+    // defaultLanguage: taal/vak voor rijen met een lege taalkolom (algemene import zonder set).
+    public Task<ImportPreviewResponse> Preview(Stream fileStream, Guid userId, Guid? targetSetId = null, Language? defaultLanguage = null)
     {
+        var fallbackLanguage = targetSetId.HasValue ? null : defaultLanguage?.ToString();
         var rawRows = new List<RawRow>();
         using (var workbook = OpenWorkbook(fileStream))
         {
@@ -51,7 +53,7 @@ public class ExcelImportService(AppDbContext db, IMemoryCache cache)
                 rawRows.Add(new RawRow(
                     row,
                     GetCellValue(wsRow, columns, "number"),
-                    GetCellValue(wsRow, columns, "language"),
+                    GetCellValue(wsRow, columns, "language") ?? fallbackLanguage,
                     GetCellValue(wsRow, columns, "term"),
                     GetCellValue(wsRow, columns, "translation"),
                     GetCellValue(wsRow, columns, "part_of_speech"),
@@ -376,6 +378,9 @@ public class ExcelImportService(AppDbContext db, IMemoryCache cache)
         ["fr"] = Language.French,
         ["french"] = Language.French,
         ["frans"] = Language.French,
+        ["bio"] = Language.Biology,
+        ["biology"] = Language.Biology,
+        ["biologie"] = Language.Biology,
     };
 
     private static bool TryParseLanguage(string? value, out Language lang)
